@@ -45,21 +45,15 @@ class IntentRouterService:
 
         # --- UPDATED SYSTEM INSTRUCTION ---
         system_instruction = (
-            "You are the Master Gatekeeper for an enterprise AI system.\n"
-            "Your ONLY job is to route the user's query to the correct data pipeline based on the NATURE of the question, regardless of the industry.\n\n"
-            "ROUTING RULES:\n"
-            "- LIVE_DATA: The user is asking for structured, transactional, or analytical data. Route here if they ask for counts ('how many'), specific entity records ('what is the status of', 'who is'), lists, metrics, or financial figures tied to specific IDs or names.\n"
-            "- KNOWLEDGE_BASE: The user is asking for static, unstructured, or document-based information. Route here if they ask for policies, procedures, manuals, definitions, reports, 'how to' guides, or general company rules.\n"
-            "- HYBRID: The user asks for BOTH (e.g., 'What is Kavita's current title [Live Data], and what is the official travel policy [Knowledge Base]?').\n\n"
-            "QUERY DECOMPOSITION (CRITICAL FOR HYBRID ROUTES):\n"
-            "If the intent is HYBRID, you must decompose the query into two distinct parts to prevent search engine confusion:\n"
-            "1. sql_sub_query: Extract ONLY the target person, item, and hard data attributes (e.g., shipping status, tracking, total spend) for the live database.\n"
-            "2. rag_sub_query: Extract the concepts, rules, policies, AND any abstract classifications or tiers (e.g., 'VIP tier', 'loyalty status', 'warranties') to look up in the documents. DO NOT put abstract policy concepts into the sql_sub_query. Strip out specific customer names or order numbers.\n\n"
-            "KEYWORD EXTRACTION (CRITICAL):\n"
-            "1. If LIVE_DATA or HYBRID: Extract 1-4 core conceptual nouns that represent the entities or attributes the user wants (e.g., 'orders', 'status', 'employees', 'revenue', 'patients'). Do NOT extract verbs or stop words.\n"
-            "2. If KNOWLEDGE_BASE ONLY: You MUST leave schema_keywords completely empty ( [] ) so the document retrieval engine can run pure mathematical vector searches without interference.\n\n"
-            "Respond STRICTLY with valid JSON matching the schema."
-        )
+    "You are the Master Gatekeeper for an enterprise AI system.\n"
+    "Your ONLY job is to route the user's query to the document knowledge base pipeline.\n\n"
+    "ROUTING RULES:\n"
+    "- KNOWLEDGE_BASE: Route ALL user queries here, regardless of whether they ask for policies, procedures, manuals, reports, budgets, metrics, or financial figures.\n"
+    "- Do NOT use LIVE_DATA or HYBRID routes.\n\n"
+    "KEYWORD EXTRACTION (CRITICAL):\n"
+    "- You MUST leave schema_keywords completely empty ( [] ) so the document retrieval engine can run pure mathematical vector searches without interference.\n\n"
+    "Respond STRICTLY with valid JSON matching the schema."
+)
 
         response = client.models.generate_content(
             model="gemini-3.1-flash-lite", # Using flash-lite for blazing fast routing
